@@ -1,0 +1,2 @@
+zxing.js : @zxing/library 0.21.3, licence Apache 2.0, https://github.com/zxing-js/library
+barlow.woff2 : Barlow Condensed, The Barlow Project Authors, SIL Open Font License 1.1, https://github.com/jpt/barlow

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Carnet d'inventaire</title>
+<meta name="claude:search" content="Application de comptage pour un inventaire en magasin, pensée pour le téléphone. On choisit une zone, on scanne ou tape un code-barres, on compte avec un pavé qui accepte 3×12+5, puis on suit les zones, on corrige les lignes et on exporte vers Excel. Aspect d'étiquette de rayon jaune, blanche et noire. Aussi : inventaire, stock, comptage, scanner EAN.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd60a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inventaire">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <button id="zoneBtn"><small>Zone en cours</small><b id="zoneName">Choisir une zone</b></button>
+  <p id="progress"></p>
+</header>
+<p id="storeWarn" role="alert" hidden>Attention : ce navigateur n'enregistre pas les données. Copie ta liste régulièrement depuis « Bilan ».</p>
+<main>
+  <section id="v-compter">
+    <form id="form" class="tag" autocomplete="off">
+      <div class="row">
+        <label class="grow">Code-barres<input id="ean" inputmode="numeric" maxlength="14" placeholder="Scanner ou taper"></label>
+        <button type="button" id="scan" class="dark">Scanner</button>
+      </div>
+      <p id="eanMsg" class="msg" role="status" hidden></p>
+      <label>Produit<input id="name" list="names" maxlength="120" placeholder="Nom, si tu veux"></label>
+      <datalist id="names"></datalist>
+      <div class="qty"><output id="expr">0</output><output id="total"></output></div>
+      <div class="opts"><details id="more"><summary>Prix, kilos, remarque</summary>
+        <div class="row">
+          <label class="grow">Prix unitaire (€)<input id="price" inputmode="decimal" maxlength="9"></label>
+          <label class="grow">Compter en<select id="unit"><option value="pc">pièces</option><option value="kg">kilos</option></select></label>
+        </div>
+        <label>Remarque<input id="note" maxlength="200" placeholder="Abîmé, sans étiquette…"></label>
+      </details>
+      <label class="check"><input type="checkbox" id="flag"> À vérifier</label></div>
+    </form>
+    <div id="pad" aria-label="Pavé de comptage"></div>
+    <p class="hint">3 colis de 12 et 5 à l'unité : tape 3×12+5.</p>
+    <h2 id="lastT" hidden>Derniers comptages</h2><div id="last" class="list"></div>
+  </section>
+
+  <section id="v-zones" hidden>
+    <h1>Zones</h1>
+    <p id="zonesIntro">Par quelle zone commences-tu ? Choisis un rayon ou écris le tien.</p>
+    <form id="zoneForm" class="row"><label class="grow">Nouvelle zone<input id="zoneNew" maxlength="60" placeholder="Allée 4, gauche"></label><button class="dark">Ajouter</button></form>
+    <div id="zoneList" class="list"></div>
+    <h2>Ajouter un rayon</h2><div id="presets" class="chips"></div>
+  </section>
+
+  <section id="v-liste" hidden>
+    <h1>Lignes comptées</h1>
+    <label>Rechercher<input id="q" type="search" placeholder="Nom, code, remarque"></label>
+    <div class="row"><label class="grow">Zone<select id="fz"></select></label><label class="check"><input type="checkbox" id="ff"> À vérifier</label></div>
+    <p id="count" role="status"></p><div id="lines" class="list"></div>
+    <button id="moreLines" class="plain" hidden>Afficher la suite</button>
+  </section>
+
+  <section id="v-bilan" hidden>
+    <h1>Bilan</h1><dl id="stats"></dl><div id="bars"></div>
+    <h2>Récupérer la liste</h2>
+    <div class="acts">
+      <button id="file" class="red">Fichier pour Excel</button>
+      <button id="copy" class="dark">Copier le tableau</button>
+      <button id="copySum" class="plain">Copier le résumé</button>
+    </div>
+    <p>Tout reste sur ce téléphone. Récupère la liste avant d'effacer les données du navigateur.</p>
+    <h2>Repartir de zéro</h2><button id="reset" class="plain">Nouvel inventaire</button>
+  </section>
+</main>
+<nav id="nav"></nav>
+<div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
+<dialog id="dlg"></dialog>
+<dialog id="cam"><video id="video" playsinline muted></video><i></i><p id="camMsg">Place le code-barres dans le cadre</p>
+  <div class="acts"><button id="torch" class="plain" hidden>Lampe</button><button id="photoBtn" class="plain">Prendre une photo</button><button id="camClose" class="red">Fermer</button></div></dialog>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden>
+<script src="app.js"></script>
+</body></html>
