@@ -1,5 +1,5 @@
 // Hors ligne : réponse depuis le cache, mise à jour en arrière-plan
-const C = 'inventaire-v1', F = ['./', 'app.js', 'style.css', 'zxing.js', 'barlow.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const C = 'inventaire-v2', F = ['./', 'app.js', 'style.css', 'zxing.js', 'barlow.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('inventaire-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

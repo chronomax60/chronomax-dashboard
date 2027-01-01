@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Carnet d'inventaire</title>
-<meta name="claude:search" content="Application de comptage pour un inventaire en magasin, pensée pour le téléphone. On choisit une zone, on scanne ou tape un code-barres, on compte avec un pavé qui accepte 3×12+5, puis on suit les zones, on corrige les lignes et on exporte vers Excel. Aspect d'étiquette de rayon jaune, blanche et noire. Aussi : inventaire, stock, comptage, scanner EAN.">
+<meta name="claude:search" content="Application de comptage pour un inventaire en magasin, pensée pour le téléphone. On choisit une zone, on scanne ou tape un code-barres, on compte avec un pavé qui accepte 3×12+5, puis on suit les zones, on recompte à l'aveugle, on tranche les écarts, le responsable valide, et on exporte vers Excel. Aspect d'étiquette de rayon jaune, blanche et noire. Aussi : inventaire, stock, comptage, scanner EAN.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd60a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inventaire">
@@ -15,6 +15,7 @@
 <p id="storeWarn" role="alert" hidden>Attention : ce navigateur n'enregistre pas les données. Copie ta liste régulièrement depuis « Bilan ».</p>
 <main>
   <section id="v-compter">
+    <div id="recBar" class="tag" hidden><b id="recT"></b><span>Les premiers résultats sont cachés.</span><div class="acts"><button id="recEnd" class="red">Voir les écarts</button><button id="recStop" class="plain">Abandonner</button></div></div>
     <form id="form" class="tag" autocomplete="off">
       <div class="row">
         <label class="grow">Code-barres<input id="ean" inputmode="numeric" maxlength="14" placeholder="Scanner ou taper"></label>
@@ -24,23 +25,26 @@
       <label>Produit<input id="name" list="names" maxlength="120" placeholder="Nom, si tu veux"></label>
       <datalist id="names"></datalist>
       <div class="qty"><output id="expr">0</output><output id="total"></output></div>
-      <div class="opts"><details id="more"><summary>Prix, kilos, remarque</summary>
+      <div class="opts"><details id="more"><summary>Abîmé, périmé, prix, kilos…</summary>
         <div class="row">
           <label class="grow">Prix unitaire (€)<input id="price" inputmode="decimal" maxlength="9"></label>
           <label class="grow">Compter en<select id="unit"><option value="pc">pièces</option><option value="kg">kilos</option></select></label>
         </div>
-        <label>Remarque<input id="note" maxlength="200" placeholder="Abîmé, sans étiquette…"></label>
+        <label>Motif<select id="reason"></select></label>
+        <label>Remarque<input id="note" maxlength="200" placeholder="Carton ouvert, mal rangé…"></label>
       </details>
       <label class="check"><input type="checkbox" id="flag"> À vérifier</label></div>
     </form>
     <div id="pad" aria-label="Pavé de comptage"></div>
     <p class="hint">3 colis de 12 et 5 à l'unité : tape 3×12+5.</p>
+    <div id="todo" hidden><h2>Reste à recompter</h2><div id="todoL" class="list"></div></div>
     <h2 id="lastT" hidden>Derniers comptages</h2><div id="last" class="list"></div>
   </section>
 
   <section id="v-zones" hidden>
     <h1>Zones</h1>
     <p id="zonesIntro">Par quelle zone commences-tu ? Choisis un rayon ou écris le tien.</p>
+    <details id="brief" class="tag"><summary>Consignes du responsable, à demander avant de commencer</summary><div id="briefL"></div></details>
     <form id="zoneForm" class="row"><label class="grow">Nouvelle zone<input id="zoneNew" maxlength="60" placeholder="Allée 4, gauche"></label><button class="dark">Ajouter</button></form>
     <div id="zoneList" class="list"></div>
     <h2>Ajouter un rayon</h2><div id="presets" class="chips"></div>
@@ -52,6 +56,19 @@
     <div class="row"><label class="grow">Zone<select id="fz"></select></label><label class="check"><input type="checkbox" id="ff"> À vérifier</label></div>
     <p id="count" role="status"></p><div id="lines" class="list"></div>
     <button id="moreLines" class="plain" hidden>Afficher la suite</button>
+  </section>
+
+  <section id="v-controle" hidden>
+    <h1>Contrôle</h1>
+    <div id="recOn" hidden><p>Un recomptage est en cours. Les écarts s'affichent quand il est terminé.</p><button class="dark" data-go="compter">Continuer le recomptage</button></div>
+    <div id="ctl">
+      <h2>Recompter une zone</h2>
+      <p>De préférence par une autre personne. Les premières quantités restent cachées jusqu'à la fin.</p>
+      <form id="recForm" class="tag"><label>Zone<select id="recZ"></select></label><label>Recompté par<input id="recBy" maxlength="40" placeholder="Prénom, si tu veux"></label><button class="dark">Commencer le recomptage</button></form>
+      <h2>Écarts à trancher</h2><p id="gapMsg"></p><div id="gaps" class="list"></div>
+      <div id="theoBox" hidden><h2>Comparaison au stock attendu</h2><div id="theo" class="list"></div></div>
+      <h2>Validation du responsable</h2><p id="valMsg"></p><div id="vals" class="list"></div>
+    </div>
   </section>
 
   <section id="v-bilan" hidden>
